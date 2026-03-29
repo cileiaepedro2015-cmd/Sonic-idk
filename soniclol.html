@@ -1,0 +1,193 @@
+<!DOCTYPE html>  
+<html>  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">  
+  
+<title>Sonic The Hedgehog(GPT HELPED IN DEV)</title>  
+  
+<style>  
+html, body {  
+  margin:0;  
+  overflow:hidden;  
+  background:#87CEEB;  
+  touch-action:none;  
+}  
+  
+#world {  
+  position:absolute;  
+  width:2000px;  
+  height:100%;  
+}  
+  
+#ground {  
+  position:absolute;  
+  bottom:0;  
+  width:2000px;  
+  height:60px;  
+  background:green;  
+}  
+  
+#sonic {  
+  width:40px;  
+  height:40px;  
+  background:blue;  
+  position:fixed;  
+  left:120px;  
+  bottom:60px;  
+  border-radius:50%;  
+  z-index:10;  
+}  
+  
+.enemy {  
+  width:40px;  
+  height:40px;  
+  background:red;  
+  position:fixed;  
+  left:100px;  
+  bottom:60px;  
+  border-radius: 5px;  
+  z-index:5;
+}  
+  
+button {  
+  position:fixed;  
+  bottom:20px;  
+  width:80px;  
+  height:80px;  
+  border-radius:50%;  
+  border:2px solid black;  
+  background:#ffffff55;  
+  z-index:999;  
+  touch-action:manipulation;  
+}  
+</style>  
+</head>  
+  
+<body>  
+  
+<div id="world">  
+  <div id="ground"></div>  
+</div>  
+  
+<div id="sonic"></div>  
+  
+<script>  
+// ===== ANTI-ZOOM =====  
+document.addEventListener("gesturestart", e => e.preventDefault());  
+  
+// ===== ELEMENTOS =====  
+let world = document.getElementById("world");  
+let player = document.getElementById("sonic");  
+  
+// ===== PLAYER =====  
+let x = 100;  
+let y = 0;  
+let velY = 0;  
+let gravity = 0.5;  
+let onGround = true;  
+  
+let left = false;  
+let right = false;  
+  
+// ===== INIMIGO =====  
+let enemy = document.createElement("div");  
+enemy.className = "enemy";  
+world.appendChild(enemy);  
+  
+let enemyX = 500;  
+let enemyAlive = true;  
+  
+// ===== BOTÕES =====  
+function criarBotao(pos) {  
+  let b = document.createElement("button");  
+  b.style.left = pos;  
+  document.body.appendChild(b);  
+  return b;  
+}  
+  
+let btnL = criarBotao("20px");  
+let btnR = criarBotao("120px");  
+let btnJ = criarBotao("220px");  
+  
+// controles  
+btnL.ontouchstart = () => left = true;  
+btnL.ontouchend = () => left = false;  
+  
+btnR.ontouchstart = () => right = true;  
+btnR.ontouchend = () => right = false;  
+  
+btnJ.ontouchstart = () => {  
+  if (onGround){  
+    velY = -10;  
+    onGround = false;  
+  }  
+};  
+  
+// ===== LOOP =====  
+function update(){  
+  
+  // movimento  
+  if (left) x -= 5;  
+  if (right) x += 5;  
+  
+  if (x < 0) x = 0;  
+  if (x > 1960) x = 1960;  
+  
+  // gravidade  
+  velY += gravity;  
+  y += velY;  
+  
+  if (y > 0){  
+    y = 0;  
+    velY = 0;  
+    onGround = true;  
+  }  
+  
+  // posição visual do player  
+  player.style.left = "120px";  
+  player.style.bottom = (60 - y) + "px";  
+  
+  // câmera  
+  let cam = x - 120;  
+  
+  if (cam < 0) cam = 0;  
+  if (cam > 2000 - window.innerWidth){  
+    cam = 2000 - window.innerWidth;  
+  }  
+  
+  world.style.left = -cam + "px";  
+  
+  // ===== INIMIGO (CORRIGIDO) =====  
+  if (enemyAlive){  
+  
+    enemy.style.left = (enemyX - cam) + "px"; // <<< CORREÇÃO  
+    enemy.style.bottom = "60px";  
+  
+    let playerY = 60 - y;  
+  
+    let col =  
+      x < enemyX + 40 &&  
+      x + 40 > enemyX &&  
+      playerY < 60 + 40 &&  
+      playerY + 40 > 60;  
+  
+    if (col){  
+      if (velY > 0){  
+        enemy.remove();  
+        enemyAlive = false;  
+        velY = -8;  
+      } else {  
+        location.reload();  
+      }  
+    }  
+  }  
+  
+  requestAnimationFrame(update);  
+}  
+  
+update();  
+</script>  
+  
+</body>  
+</html>
